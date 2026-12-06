@@ -1,0 +1,12 @@
+-- PRZYKLAD SYNTETYCZNY (odpowiednik frmcmp script=yes dla applib.pll)
+PACKAGE applib IS
+  PROCEDURE init_session;
+END;
+
+PACKAGE BODY applib IS
+  PROCEDURE init_session IS
+  BEGIN
+    COPY('EDIT', 'ORDERS.DISCOUNT_PCT');
+    app_ctx.set_user(USER);
+  END;
+END;

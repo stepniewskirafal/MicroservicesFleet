@@ -1,0 +1,7 @@
+CREATE OR REPLACE TRIGGER ord_headers_biu
+  BEFORE INSERT OR UPDATE ON ord_headers
+  FOR EACH ROW
+BEGIN
+  :NEW.modified_at := SYSTIMESTAMP;
+END;
+/

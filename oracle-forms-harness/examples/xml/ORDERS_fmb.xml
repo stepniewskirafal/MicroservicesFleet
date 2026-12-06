@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PRZYKLAD SYNTETYCZNY: napisany recznie na wzor wyjscia frmf2xml, nie pochodzi z prawdziwej formatki. -->
+<Module version="101020002" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="ORDERS" Title="Zamowienia" ConsoleWindow="WIN_MAIN">
+    <AttachedLibrary Name="APPLIB" LibraryLocation="applib.pll" LibrarySource="File"/>
+    <ModuleParameter Name="P_MODE" ParameterDataType="Char" ParameterInitializeValue="EDIT"/>
+    <Trigger Name="PRE-FORM" TriggerText="BEGIN&#10;  :GLOBAL.CUST_ID := NVL(:GLOBAL.CUST_ID, 0);&#10;  applib.init_session;&#10;END;"/>
+    <Block Name="ORDERS" QueryDataSourceName="ORD_HEADERS" WhereClause="status &lt;&gt; 'X'">
+      <Item Name="ORDER_ID" ItemType="Text Item" DataType="Number"/>
+      <Item Name="CUSTOMER_ID" ItemType="Text Item" DataType="Number" LovName="LOV_CUST">
+        <Trigger Name="KEY-LISTVAL" TriggerText="BEGIN&#10;  CALL_FORM('CUSTOMERS', NO_HIDE, DO_REPLACE);&#10;  :ORDERS.CUSTOMER_ID := :GLOBAL.CUST_ID;&#10;END;"/>
+      </Item>
+      <Item Name="DISCOUNT_PCT" ItemType="Text Item" DataType="Number" DatabaseItem="false"/>
+      <Item Name="NET_TOTAL" ItemType="Display Item" DataType="Number" DatabaseItem="false"
+            CalculateMode="Summary" SummaryFunction="Sum" SummaryBlockName="LINES" SummaryItemName="LINE_NET"/>
+      <Item Name="GROSS_TOTAL" ItemType="Display Item" DataType="Number" DatabaseItem="false"/>
+      <Trigger Name="POST-QUERY" TriggerText="-- :ORDERS.GROSS_TOTAL := 0; (stary kod)&#10;BEGIN&#10;  SELECT c.discount_pct INTO :ORDERS.DISCOUNT_PCT&#10;    FROM customers c WHERE c.customer_id = :ORDERS.CUSTOMER_ID;&#10;  recalc_totals;&#10;END;"/>
+      <Trigger Name="PRE-INSERT" TriggerText="BEGIN&#10;  SELECT ord_seq.NEXTVAL INTO :ORDERS.ORDER_ID FROM dual;&#10;END;"/>
+    </Block>
+    <Block Name="LINES" QueryDataSourceName="ORD_LINES">
+      <Item Name="QTY" ItemType="Text Item" DataType="Number"/>
+      <Item Name="UNIT_PRICE" ItemType="Text Item" DataType="Number"/>
+      <Item Name="LINE_NET" ItemType="Display Item" DataType="Number" DatabaseItem="false"
+            CalculateMode="Formula" Formula=":LINES.QTY * :LINES.UNIT_PRICE"/>
+      <Trigger Name="WHEN-VALIDATE-RECORD" TriggerText="BEGIN&#10;  recalc_totals;&#10;END;"/>
+    </Block>
+    <LOV Name="LOV_CUST" RecordGroupName="RG_CUST">
+      <LOVColumnMapping Name="CUSTOMER_ID" ReturnItem="ORDERS.CUSTOMER_ID"/>
+    </LOV>
+    <RecordGroup Name="RG_CUST" RecordGroupType="Query" RecordGroupQuery="SELECT customer_id, name&#10;FROM customers&#10;ORDER BY name"/>
+    <ProgramUnit Name="RECALC_TOTALS" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE recalc_totals IS&#10;BEGIN&#10;  IF :PARAMETER.P_MODE = 'EDIT' THEN&#10;    :ORDERS.GROSS_TOTAL := order_calc.gross_total(&#10;        p_net          =&gt; :ORDERS.NET_TOTAL,&#10;        p_discount_pct =&gt; :ORDERS.DISCOUNT_PCT,&#10;        p_customer_id  =&gt; :ORDERS.CUSTOMER_ID);&#10;  END IF;&#10;END;"/>
+  </FormModule>
+</Module>

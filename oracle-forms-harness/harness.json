@@ -1,0 +1,8 @@
+{
+  "forms_repo": "repos/forms",
+  "plsql_repo": "repos/db",
+  "xml_dir": "work/xml",
+  "out_dir": "work/map",
+  "forms_home": "",
+  "call_wrappers": []
+}

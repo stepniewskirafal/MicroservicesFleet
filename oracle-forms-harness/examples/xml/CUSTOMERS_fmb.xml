@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PRZYKLAD SYNTETYCZNY -->
+<Module version="101020002" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="CUSTOMERS" Title="Klienci">
+    <Block Name="CUST" QueryDataSourceName="CUSTOMERS">
+      <Item Name="CUSTOMER_ID" ItemType="Text Item" DataType="Number"/>
+      <Item Name="NAME" ItemType="Text Item"/>
+      <Item Name="BTN_OK" ItemType="Push Button">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="BEGIN&#10;  :GLOBAL.CUST_ID := :CUST.CUSTOMER_ID;&#10;  EXIT_FORM;&#10;END;"/>
+      </Item>
+    </Block>
+  </FormModule>
+</Module>

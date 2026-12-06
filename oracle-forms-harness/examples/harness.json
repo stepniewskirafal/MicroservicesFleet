@@ -1,0 +1,7 @@
+{
+  "forms_repo": "fmb",
+  "plsql_repo": "db",
+  "xml_dir": "xml",
+  "out_dir": "map",
+  "call_wrappers": []
+}
